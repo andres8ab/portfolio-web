@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Andres Ochoa — Frontend Engineer, Web &amp; Mobile</title>
-<meta name="description" content="Frontend engineer, eleven shipped web and mobile products in four years. Frontend architecture, API integrations and performance that holds in production.">
+<title>Andres Ochoa — Full-Stack Engineer, Web &amp; Mobile</title>
+<meta name="description" content="Full-stack engineer, eleven shipped web and mobile products in four years. React, Next.js and React Native on the front; Node.js APIs and databases behind them.">
 <meta name="author" content="Andres Ochoa">
 <meta name="theme-color" content="#07060C">
 <link rel="canonical" href="https://andresochoa.com.co/">
@@ -12,18 +12,18 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Andres Ochoa">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Andres Ochoa — Frontend Engineer, Web &amp; Mobile">
+<meta property="og:title" content="Andres Ochoa — Full-Stack Engineer, Web &amp; Mobile">
 <meta property="og:description" content="I build scalable web and mobile experiences. Four years, eleven shipped products, one standard.">
 <meta property="og:url" content="https://andresochoa.com.co/">
 <meta property="og:image" content="https://andresochoa.com.co/assets/og/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Andres Ochoa — frontend engineer building scalable web and mobile experiences.">
+<meta property="og:image:alt" content="Andres Ochoa — full-stack engineer building scalable web and mobile experiences.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Andres Ochoa — Frontend Engineer, Web &amp; Mobile">
+<meta name="twitter:title" content="Andres Ochoa — Full-Stack Engineer, Web &amp; Mobile">
 <meta name="twitter:description" content="I build scalable web and mobile experiences. Four years, eleven shipped products, one standard.">
 <meta name="twitter:image" content="https://andresochoa.com.co/assets/og/og-image.jpg">
-<meta name="twitter:image:alt" content="Andres Ochoa — frontend engineer building scalable web and mobile experiences.">
+<meta name="twitter:image:alt" content="Andres Ochoa — full-stack engineer building scalable web and mobile experiences.">
 
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
@@ -41,8 +41,8 @@
   "@context": "https://schema.org",
   "@type": "Person",
   "name": "Andres Ochoa",
-  "jobTitle": "Frontend Engineer",
-  "description": "Frontend engineer building scalable web and mobile products, owning frontend architecture, API integrations and performance optimization.",
+  "jobTitle": "Full-Stack Engineer",
+  "description": "Full-stack engineer building scalable web and mobile products, from frontend architecture to Node.js APIs, databases and performance optimization.",
   "url": "https://andresochoa.com.co/",
   "image": "https://andresochoa.com.co/assets/og/og-image.jpg",
   "email": "mailto:ochoabawab@gmail.com",
@@ -50,7 +50,7 @@
     "https://www.linkedin.com/in/andres-ochoa-bawab-5a36b3272/",
     "https://github.com/andres8ab"
   ],
-  "knowsAbout": ["Frontend Architecture","Web Development","Cross-Platform Mobile Development","Performance Optimization","Design Systems"]
+  "knowsAbout": ["Frontend Architecture","Backend Development","REST APIs","Web Development","Cross-Platform Mobile Development","Performance Optimization","Design Systems"]
 }
 </script>
 </head>
@@ -112,13 +112,13 @@
 
   <div class="hero__content">
     <p class="status" data-reveal><i class="status__dot" aria-hidden="true"></i>Open to full-time remote roles</p>
-    <p class="eyebrow" data-reveal>Frontend Engineer — Web &amp; Mobile</p>
+    <p class="eyebrow" data-reveal>Full-Stack Engineer — Web &amp; Mobile</p>
     <h1 class="hero__title">
       <span class="line"><span class="line__i">I Build</span></span>
       <span class="line"><span class="line__i grad">Scalable</span></span>
       <span class="line"><span class="line__i">Experiences</span></span>
     </h1>
-    <p class="hero__sub" data-reveal>Four years turning interfaces into production systems. Frontend architecture, API integration, and performance that holds under real traffic.</p>
+    <p class="hero__sub" data-reveal>Four years building web and mobile products end to end — from the interface to the API and the data behind it, with performance that holds under real traffic.</p>
     <div class="hero__actions" data-reveal>
       <a class="btn btn--cv" href="assets/cv/Andres-Ochoa-CV.pdf" download="Andres-Ochoa-CV.pdf" data-magnetic><svg class="btn__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg><span>Download CV</span></a>
       <a class="btn btn--ghost" href="#work" data-magnetic>See projects</a>
@@ -145,20 +145,13 @@
       <p class="eyebrow" data-reveal>Projects</p>
       <h2 class="sec__title" data-reveal>Eleven products,<br><span class="grad">live in production.</span></h2>
     </div>
-    <p class="work__hint" data-reveal><span class="on-pointer">Grab a card to move it. Click to open a scrollable preview of the real site.</span><span class="on-touch">Tap any project to open a scrollable preview of the real site.</span></p>
+    <p class="work__hint" data-reveal><span class="on-pointer">Keep scrolling to move through them. Click any project for a scrollable preview of the live site.</span><span class="on-touch">Tap any project to open a scrollable preview of the real site.</span></p>
   </header>
 
-  <div class="browser" id="browser">
-    <div class="browser__bar">
-      <span class="browser__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="browser__url" id="browserUrl">andresochoa.com.co/work</span>
-      <span class="browser__tools">
-        <button type="button" class="chip" id="shuffleBtn">Shuffle</button>
-        <button type="button" class="chip" id="resetBtn">Reset</button>
-      </span>
-    </div>
-    <div class="browser__canvas" id="canvas">
-      <div class="browser__grid" aria-hidden="true"></div>
+  <!-- Desktop: #work pins and the track slides right-to-left as you scroll
+       (work.init). Phones: the same cards as a 2-column grid. -->
+  <div class="reel" id="reel">
+    <div class="reel__track" id="reelTrack">
 
       <button type="button" class="card" data-slug="todo-electrico" data-url="https://www.todoelectricovictor.com/" data-kind="web">
         <span class="card__shot"><img src="assets/work/todo-electrico-thumb.webp" alt="Todo Eléctrico Victor ecommerce storefront" loading="lazy" decoding="async"></span>
@@ -216,6 +209,10 @@
         <span class="card__meta"><b>Collection App</b><i>Billing tool · Freelance</i></span>
       </button>
     </div>
+    <div class="reel__foot" aria-hidden="true">
+      <span class="reel__count"><b id="reelIdx">01</b> / <span id="reelTotal">11</span></span>
+      <span class="reel__bar"><i id="reelBar"></i></span>
+    </div>
   </div>
 
   <noscript>
@@ -248,7 +245,7 @@
 
     <div class="offer__head">
       <span class="offer__tag">Web &amp; Mobile Development</span>
-      <h3 class="offer__title">Frontend engineering,<br><span class="grad">end to end.</span></h3>
+      <h3 class="offer__title">Full-stack engineering,<br><span class="grad">end to end.</span></h3>
       <p class="offer__lead">For product teams that need an interface built once, built right, and still maintainable a year from now. I join as a full-time engineer — fully remote, working US hours.</p>
     </div>
 
@@ -262,8 +259,8 @@
         <span>End-to-end feature work across both platforms — React Native and Flutter apps running on iOS and Android, shipped to the stores.</span>
       </li>
       <li>
-        <b>API integration</b>
-        <span>REST APIs, auth, and the unglamorous data-flow edges that decide whether a product actually ships.</span>
+        <b>APIs &amp; backend</b>
+        <span>Node.js and Express services, REST APIs, auth, and PostgreSQL/MongoDB data models — the edges that decide whether a product actually ships.</span>
       </li>
       <li>
         <b>Performance</b>
@@ -278,46 +275,41 @@
   </article>
 </section>
 
-<!-- ============ 06 · STORY ============ -->
-<section class="story" id="story">
-  <div class="story__grid">
-    <div class="story__left">
-      <div class="story__sticky">
-        <p class="eyebrow">The path</p>
-        <h2 class="story__title">Four years,<br>eleven products,<br><span class="grad">one standard.</span></h2>
-        <span class="story__progress" aria-hidden="true"><i id="storyProgress"></i></span>
-      </div>
-    </div>
-    <div class="story__right">
-      <article class="chapter"><p class="chapter__year">2022 — The start</p><p class="chapter__body">First paid site, built freelance for a shop that had none — catalogue, contact, and vanilla JavaScript, HTML and CSS. Hosted and indexed so customers could actually find it. One rule from day one I’ve never dropped: understand the whole system, not just my ticket.</p></article>
-      <article class="chapter"><p class="chapter__year">2023 — Full stack</p><p class="chapter__body">Built a wholesale ecommerce platform end to end — Next.js and MongoDB, stock that stayed true in real time, an order pipeline over Nodemailer, and online payments. Learned to own the whole system, not just the screen in front of it.</p></article>
-      <article class="chapter"><p class="chapter__year">2024 — Scale</p><p class="chapter__body">Frontend across six client products at an agency: an ERP, a leadership-evaluation SaaS, a social music platform, two ecommerce builds — and a mobile migration off Ionic-Angular onto React Native. Different domains, same standard.</p></article>
-      <article class="chapter"><p class="chapter__year">2025 — Product</p><p class="chapter__body">Joined Alfred. The partner-shop web app in React and Redux, the drivers app in React Native, the customer app in Flutter. Three codebases, three audiences, one product.</p></article>
-      <article class="chapter"><p class="chapter__year">2026 — Promoted</p><p class="chapter__body">Promoted to mid-level — not for time served, but for ownership and technical decision-making. Now leading feature work across a two-platform fleet-management monorepo in Next.js, Tailwind, HeroUI and Zustand.</p></article>
-      <article class="chapter"><p class="chapter__year">Today</p><p class="chapter__body">Eleven products live across web and mobile. Now looking for a full-time remote role on a product team whose next thing deserves to be built properly.</p></article>
-    </div>
-  </div>
-</section>
-
-<!-- ============ 07 · SCENE 02 · BUILDER ============ -->
-<section class="scene scene--mid" id="builder" data-scene="2" data-portrait>
-  <div class="scene__media">
-    <img class="scene__poster" data-src="assets/video/scene-02b-poster.jpg" data-src-portrait="assets/video/scene-02b-portrait-poster.jpg" alt="" aria-hidden="true" decoding="async">
-    <video class="scene__video" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"
-           data-poster="assets/video/scene-02b-poster.jpg"
-           data-poster-portrait="assets/video/scene-02b-portrait-poster.jpg"
-           data-mp4="assets/video/scene-02b-builder.mp4"
-           data-mp4-portrait="assets/video/scene-02b-portrait.mp4"
+<!-- ============ 06 · STORY · camera move ============ -->
+<!-- The stage is sticky and pulls the content up over itself (margin-bottom:-100svh),
+     so the chapters scroll across a background that stays put while the builder
+     clip scrubs from behind-the-shoulder round to face-on. data-scene-track tells
+     scenes.setup to scrub across the whole section instead of pinning it. -->
+<section class="story" id="story" data-scene-track data-portrait>
+  <div class="story__stage" aria-hidden="true">
+    <div class="scene__media">
+      <img class="scene__poster" data-src="assets/video/scene-02b-poster.jpg" data-src-portrait="assets/video/scene-02b-portrait-poster.jpg" alt="" decoding="async">
+      <video class="scene__video" muted playsinline preload="none" disablepictureinpicture
+             data-poster="assets/video/scene-02b-poster.jpg"
+             data-poster-portrait="assets/video/scene-02b-portrait-poster.jpg"
+             data-mp4="assets/video/scene-02b-builder.mp4"
+             data-mp4-portrait="assets/video/scene-02b-portrait.mp4"
 ></video>
+    </div>
+    <div class="story__shade"></div>
+    <span class="story__progress"><i id="storyProgress"></i></span>
   </div>
-  <div class="scene__vignette" aria-hidden="true"></div>
-  <div class="scene__caption">
-    <p class="eyebrow">The builder</p>
-    <h2 class="scene__title">Built with people,<br>not just for them.</h2>
+
+  <div class="story__flow">
+    <header class="story__intro">
+      <p class="eyebrow">The path</p>
+      <h2 class="story__title">Four years,<br>eleven products,<br><span class="grad">one standard.</span></h2>
+    </header>
+    <article class="chapter"><p class="chapter__year">2022 — The start</p><p class="chapter__body">First paid site, built freelance for a shop that had none — catalogue, contact, and vanilla JavaScript, HTML and CSS. Hosted and indexed so customers could actually find it. One rule from day one I’ve never dropped: understand the whole system, not just my ticket.</p></article>
+    <article class="chapter"><p class="chapter__year">2023 — Full stack</p><p class="chapter__body">Built a wholesale ecommerce platform end to end — Next.js and MongoDB, stock that stayed true in real time, an order pipeline over Nodemailer, and online payments. Learned to own the whole system, not just the screen in front of it.</p></article>
+    <article class="chapter"><p class="chapter__year">2024 — Scale</p><p class="chapter__body">Frontend across six client products at an agency: an ERP, a leadership-evaluation SaaS, a social music platform, two ecommerce builds — and a mobile migration off Ionic-Angular onto React Native. Different domains, same standard.</p></article>
+    <article class="chapter"><p class="chapter__year">2025 — Product</p><p class="chapter__body">Joined Alfred. The partner-shop web app in React and Redux, the drivers app in React Native, the customer app in Flutter. Three codebases, three audiences, one product.</p></article>
+    <article class="chapter"><p class="chapter__year">2026 — Promoted</p><p class="chapter__body">Promoted to mid-level and moved to full-stack — not for time served, but for ownership and technical decision-making. Now leading feature work across a two-platform fleet-management monorepo in Next.js, Tailwind, HeroUI and Zustand.</p></article>
+    <article class="chapter"><p class="chapter__year">Today</p><p class="chapter__body">Eleven products live across web and mobile. Now looking for a full-time remote role on a product team whose next thing deserves to be built properly.</p></article>
   </div>
 </section>
 
-<!-- ============ 08 · VOICES ============ -->
+<!-- ============ 07 · VOICES ============ -->
 <section class="voices" id="voices">
   <header class="sec__head">
     <p class="eyebrow" data-reveal>What people say</p>
@@ -371,12 +363,12 @@
 </div>
 
 
-<!-- ============ 09 · STACK ============ -->
+<!-- ============ 08 · STACK ============ -->
 <section class="stack" id="stack" aria-label="Technologies">
   <div class="marquee" id="marquee"><div class="marquee__track" id="marqueeTrack"></div></div>
 </section>
 
-<!-- ============ 10 · SCENE 03 · HANDOFF ============ -->
+<!-- ============ 09 · SCENE 03 · HANDOFF ============ -->
 <section class="scene scene--mid" id="handoff" data-scene="3" data-portrait>
   <div class="scene__media">
     <img class="scene__poster" data-src="assets/video/scene-03b-poster.jpg" data-src-portrait="assets/video/scene-03b-portrait-poster.jpg" alt="" aria-hidden="true" decoding="async">
@@ -394,13 +386,13 @@
   </div>
 </section>
 
-<!-- ============ 11 · CONTACT ============ -->
+<!-- ============ 10 · CONTACT ============ -->
 <section class="contact" id="contact">
   <div class="contact__grid">
     <div class="contact__intro">
       <p class="eyebrow" data-reveal>Get in touch</p>
       <h2 class="contact__title" data-reveal>Hiring?<br><span class="grad">Let's talk.</span></h2>
-      <p class="contact__sub" data-reveal>I'm open to full-time remote frontend roles — as a direct hire or a full-time contractor. Recruiters and hiring managers welcome; I reply to everything.</p>
+      <p class="contact__sub" data-reveal>I'm open to full-time remote full-stack and frontend roles — as a direct hire or a full-time contractor. Recruiters and hiring managers welcome; I reply to everything.</p>
       <p class="contact__direct" data-reveal data-cursor="plain">Or email directly — <a id="directEmail" href="#">—</a></p>
       <div class="contact__cv" data-reveal>
         <a class="btn btn--cv" href="assets/cv/Andres-Ochoa-CV.pdf" download="Andres-Ochoa-CV.pdf" data-magnetic><svg class="btn__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg><span>Download CV</span></a>

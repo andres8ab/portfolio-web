@@ -31,7 +31,7 @@ const CONFIG = {
   stack: [
     'React', 'TypeScript', 'Next.js', 'JavaScript', 'React Native',
     'Expo', 'Flutter', 'Ionic', 'Tailwind CSS', 'Zustand',
-    'Redux Toolkit', 'Node.js', 'PostgreSQL', 'MongoDB', 'Prisma',
+    'Redux Toolkit', 'Node.js', 'Express', 'Python', 'PostgreSQL', 'MongoDB', 'Prisma',
     'REST APIs', 'Design Systems', 'Core Web Vitals', 'Git',
   ],
 
@@ -267,7 +267,7 @@ const cursor = {
     addEventListener('pointerover', e => {
       const card = e.target.closest('.card');
       const hit  = e.target.closest(HOVER) && !e.target.closest(PLAIN);
-      if (card && !isMobile()) { el.classList.add('is-drag'); el.classList.remove('is-hover'); label.textContent = 'Drag'; }
+      if (card && !isMobile()) { el.classList.add('is-drag'); el.classList.remove('is-hover'); label.textContent = 'View'; }
       else if (hit)            { el.classList.add('is-hover'); el.classList.remove('is-drag'); }
       else                     { el.classList.remove('is-hover', 'is-drag'); }
     });
@@ -390,7 +390,7 @@ const scenes = {
       PORTRAIT.addEventListener('change', paint);
       return;
     }
-    $$('.scene').forEach(section => this.setup(section));
+    $$('.scene, [data-scene-track]').forEach(section => this.setup(section));
   },
 
   setup(section) {
@@ -508,12 +508,16 @@ const scenes = {
 
     if (!hasGSAP || !window.ScrollTrigger) return;
 
+    // A track scene (the story) isn't pinned: its stage is CSS-sticky and the
+    // clip scrubs across the section's own height while its content scrolls past.
+    const track = section.hasAttribute('data-scene-track');
     st = ScrollTrigger.create({
       trigger: section,
       start: 'top top',
       // functional, so a rotate or resize re-reads it on ScrollTrigger.refresh()
-      end: () => '+=' + (section.id === 'hero' ? SCENE_PIN().hero : SCENE_PIN().mid) + '%',
-      pin: true, pinSpacing: true, scrub: 0.8,
+      end: track ? 'bottom bottom'
+                 : () => '+=' + (section.id === 'hero' ? SCENE_PIN().hero : SCENE_PIN().mid) + '%',
+      pin: !track, pinSpacing: !track, scrub: 0.8,
       onToggle: self => {
         active = self.isActive;
         if (mode !== 'play') return;
@@ -550,6 +554,9 @@ const hero = {
 
     if (REDUCED || !window.ScrollTrigger) return;
 
+    // refreshPriority 1 on all three: they ride the hero's own pin, and boot()
+    // re-sorts every trigger by position — without it they'd sort behind the pin
+    // and start only after it ends.
     // Signature move: lines de-sync horizontally as they travel.
     // Transform only. Animating font-variation-settings here re-rasterised the
     // glyphs every scroll frame and made the headline visibly shake.
@@ -560,17 +567,17 @@ const hero = {
         xPercent: drift[i] * amp,
         ease: 'none',
         force3D: true,
-        scrollTrigger: { trigger: section, start: 'top top', end: () => '+=' + SCENE_PIN().hero + '%', scrub: 1 },
+        scrollTrigger: { trigger: section, start: 'top top', refreshPriority: 1, end: () => '+=' + SCENE_PIN().hero + '%', scrub: 1 },
       });
     });
 
     gsap.to('.hero__content', {
       opacity: 0, scale: 1.12, ease: 'power2.in',
-      scrollTrigger: { trigger: section, start: 'top top', end: () => '+=' + SCENE_PIN().fade + '%', scrub: 1 },
+      scrollTrigger: { trigger: section, start: 'top top', refreshPriority: 1, end: () => '+=' + SCENE_PIN().fade + '%', scrub: 1 },
     });
     gsap.to('.hero__cue', {
       opacity: 0, ease: 'none',
-      scrollTrigger: { trigger: section, start: 'top top', end: () => '+=' + SCENE_PIN().cue + '%', scrub: true },
+      scrollTrigger: { trigger: section, start: 'top top', refreshPriority: 1, end: () => '+=' + SCENE_PIN().cue + '%', scrub: true },
     });
   },
 };
@@ -682,7 +689,7 @@ const story = {
     }
 
     ScrollTrigger.create({
-      trigger: '.story__right', start: 'top 70%', end: 'bottom 70%', scrub: true,
+      trigger: section, start: 'top top', end: 'bottom bottom', scrub: true,
       onUpdate: self => { if (bar) bar.style.height = (self.progress * 100) + '%'; },
     });
 
@@ -696,212 +703,102 @@ const story = {
 };
 
 /* ---------------------------------------------------------------
-   work — draggable canvas + preview
+   work — one row of project panels that slides sideways as you scroll
    --------------------------------------------------------------- */
 const work = {
-  cards: [], home: new Map(), raf: null,
+  cards: [],
 
   init() {
-    const canvas = $('#canvas'); if (!canvas) return;
-    this.canvas = canvas;
-    this.cards = $$('.card', canvas);
-    this.urlEl = $('#browserUrl');
-    // the path segment is the first thing to get ellipsised on a narrow phone,
-    // which reads as a broken URL rather than a deliberate one
-    this.idleUrl = () => window.innerWidth <= 480 ? 'andresochoa.com.co' : 'andresochoa.com.co/work';
-    if (this.urlEl) this.urlEl.textContent = this.idleUrl();
+    const section = $('#work'), reel = $('#reel'), track = $('#reelTrack');
+    if (!section || !reel || !track) return;
+    this.cards = $$('.card', track);
 
     this.cards.forEach(card => {
       const meta = CONFIG.projects[card.dataset.slug];
       if (meta) card.setAttribute('aria-label', `${meta.name} — open preview`);
-      // the stack is what a recruiter scans for, so it sits on the card itself
-      // rather than only inside the preview; same tags, one source
+      // the stack and a line of context are what a recruiter scans for, so they
+      // sit on the card itself rather than only inside the preview; one source
       const metaEl = $('.card__meta', card);
-      if (meta?.tags?.length && metaEl && !$('.card__stack', metaEl)) {
-        const stack = document.createElement('span');
-        stack.className = 'card__stack';
-        stack.textContent = meta.tags.join(' · ');
-        metaEl.appendChild(stack);
+      if (meta && metaEl && !$('.card__stack', metaEl)) {
+        const add = (cls, text) => {
+          const el = document.createElement('span');
+          el.className = cls; el.textContent = text; metaEl.appendChild(el);
+        };
+        if (meta.tags?.length) add('card__stack', meta.tags.join(' · '));
+        if (meta.note) add('card__note', meta.note);
+        add('card__cta', card.dataset.kind === 'app' ? 'Preview app ↗' : 'Preview site ↗');
       }
       const img = $('img', card);
       if (img) img.addEventListener('error', () => {
         img.setAttribute('data-failed', '');
         card.classList.add('no-shot');
       });
-      card.addEventListener('pointerenter', () => {
-        if (!this.urlEl) return;
-        try { this.urlEl.textContent = new URL(card.dataset.url).hostname.replace(/^www\./, ''); }
-        catch (_) {}
-        this.urlEl.style.color = 'var(--violet-300)';
-      });
-      card.addEventListener('pointerleave', () => {
-        if (!this.urlEl) return;
-        this.urlEl.textContent = this.idleUrl();
-        this.urlEl.style.color = '';
-      });
     });
 
-    this.layout();
-    addEventListener('resize', this.debounce(() => {
-      this.layout();
-      if (this.urlEl && !this.urlEl.style.color) this.urlEl.textContent = this.idleUrl();
-    }, 200));
+    const total = this.cards.length;
+    const totalEl = $('#reelTotal');
+    if (totalEl) totalEl.textContent = String(total).padStart(2, '0');
 
-    // images decide card height; re-run once they have actually landed
-    const imgs = $$('img', canvas);
-    let pending = imgs.length;
-    const settle = () => { if (--pending <= 0) this.layout(); };
-    imgs.forEach(img => {
-      if (img.complete) settle();
-      else { img.addEventListener('load', settle, { once: true });
-             img.addEventListener('error', settle, { once: true }); }
-    });
-    addEventListener('load', () => this.layout());
+    // The row starts mostly off-screen to the right, where lazy images would only
+    // begin loading mid-slide. Fetch them all once the band is near.
+    const io = new IntersectionObserver(entries => {
+      if (!entries.some(e => e.isIntersecting)) return;
+      $$('img', track).forEach(img => { img.loading = 'eager'; });
+      io.disconnect();
+    }, { rootMargin: '100% 0px' });
+    io.observe(section);
 
-    if (!isMobile()) this.enableDrag();
-    $('#shuffleBtn')?.addEventListener('click', () => this.layout(true));
-    $('#resetBtn')?.addEventListener('click', () => this.layout(false));
-
-    if (hasGSAP && window.ScrollTrigger && !REDUCED) {
-      gsap.from(this.cards, {
-        scale: .9, opacity: 0, duration: .9, ease: 'back.out(1.6)', stagger: .05,
-        scrollTrigger: { trigger: canvas, start: 'top 80%', once: true },
-      });
-    }
     preview.init(this);
-  },
 
-  debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; },
+    if (REDUCED || !hasGSAP || !window.ScrollTrigger) { reel.classList.add('is-static'); return; }
 
-  layout(shuffle = false) {
-    if (isMobile()) {
-      this.cards.forEach(c => { c.style.transform = ''; });
-      this.stopFloat();
-      return;
-    }
-    const cw = this.canvas.clientWidth, ch = this.canvas.clientHeight;
-    this.cards.forEach(card => {
-      const meta = CONFIG.projects[card.dataset.slug] || {};
-      const w = card.offsetWidth, h = card.offsetHeight;
-      let fx = meta.x ?? 0.4, fy = meta.y ?? 0.3, r = meta.r ?? 0;
-      if (shuffle) { fx = Math.random() * .82; fy = Math.random() * .62; r = (Math.random() - .5) * 12; }
-      const x = clamp(fx * cw, 8, Math.max(8, cw - w - 8));
-      const y = clamp(fy * ch, 8, Math.max(8, ch - h - 8));
-      this.home.set(card, { x, y, r });
-      card._p = { x, y, r, vx: 0, vy: 0, seed: Math.random() * 6.28 };
-      this.apply(card);
+    // opacity only: the cards' own CSS transition owns transform (hover lift)
+    gsap.from(this.cards, {
+      opacity: 0, duration: 1, ease: 'power2.out', stagger: .06,
+      scrollTrigger: { trigger: reel, start: 'top 85%', once: true },
     });
-    this.startFloat();
-  },
 
-  apply(card) {
-    const p = card._p;
-    card.style.transform = `translate3d(${p.x}px, ${p.y + (p.float || 0)}px, 0) rotate(${p.r}deg) scale(${p.scale || 1})`;
-  },
+    // Desktop and tablet only: phones get the 2-column grid (style.css), and
+    // matchMedia tears the pin down cleanly when a window crosses 768.
+    const idx = $('#reelIdx'), bar = $('#reelBar');
+    gsap.matchMedia().add('(min-width: 769px)', () => {
+      section.classList.add('is-reel');
+      reel.classList.add('is-pinned');
+      const distance = () => Math.max(0, track.scrollWidth - reel.clientWidth);
 
-  startFloat() {
-    if (REDUCED || isMobile()) return;
-    this.stopFloat();
-    const t0 = performance.now();
-    const loop = now => {
-      const t = (now - t0) / 1000;
-      this.cards.forEach(c => {
-        if (!c._p || c._p.dragging) return;
-        c._p.float = Math.sin(t * 0.7 + c._p.seed) * 4;
-        this.apply(c);
+      // ease:none and end = +distance, so one pixel of scroll is one pixel of travel
+      const tween = gsap.to(track, {
+        x: () => -distance(), ease: 'none',
+        scrollTrigger: {
+          trigger: section, start: 'top top', end: () => '+=' + distance(),
+          pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1,
+          onUpdate: self => {
+            if (bar) bar.style.width = (self.progress * 100) + '%';
+            if (idx) idx.textContent = String(1 + Math.round(self.progress * (total - 1))).padStart(2, '0');
+          },
+        },
       });
-      this.raf = requestAnimationFrame(loop);
-    };
-    this.raf = requestAnimationFrame(loop);
-  },
-  stopFloat() { if (this.raf) cancelAnimationFrame(this.raf); this.raf = null; },
 
-  enableDrag() {
-    let z = 10;
-    this.cards.forEach(card => {
-      let sx = 0, sy = 0, ox = 0, oy = 0, moved = 0, active = false, lastT = 0, lx = 0, ly = 0;
-
-      const down = e => {
-        if (e.button !== undefined && e.button !== 0) return;
-        active = true; moved = 0;
-        card._p.dragging = true;
-        card.setPointerCapture(e.pointerId);
-        card.classList.add('is-grabbing');
-        card.style.zIndex = ++z;
-        sx = e.clientX; sy = e.clientY; lx = sx; ly = sy;
-        ox = card._p.x; oy = card._p.y;
-        lastT = performance.now();
-        card._p.scale = 1.04;
-        this.apply(card);
+      // Tabbing onto a card that's still off to the right: move the page to the
+      // scroll position where the row shows it, instead of letting the browser
+      // scroll the clipped reel sideways underneath the tween.
+      const onFocus = e => {
+        const card = e.target.closest('.card'); if (!card) return;
+        reel.scrollLeft = 0;
+        const st = tween.scrollTrigger;
+        const x = clamp(card.offsetLeft - (reel.clientWidth - card.offsetWidth) / 2, 0, distance());
+        if (lenis) lenis.scrollTo(st.start + x, { immediate: true });
+        else window.scrollTo(0, st.start + x);
       };
+      reel.addEventListener('focusin', onFocus);
 
-      const move = e => {
-        if (!active) return;
-        const dx = e.clientX - sx, dy = e.clientY - sy;
-        moved = Math.max(moved, Math.hypot(dx, dy));
-
-        const cw = this.canvas.clientWidth, ch = this.canvas.clientHeight;
-        const w = card.offsetWidth, h = card.offsetHeight;
-        let nx = ox + dx, ny = oy + dy;
-        // soft elastic resistance past the edges
-        const soft = (v, min, max) => v < min ? min - Math.pow(min - v, .68)
-                    : v > max ? max + Math.pow(v - max, .68) : v;
-        card._p.x = soft(nx, 0, cw - w);
-        card._p.y = soft(ny, 0, ch - h);
-
-        const now = performance.now(), dt = Math.max(1, now - lastT);
-        card._p.vx = (e.clientX - lx) / dt * 16;
-        card._p.vy = (e.clientY - ly) / dt * 16;
-        lx = e.clientX; ly = e.clientY; lastT = now;
-
-        this.apply(card);
+      return () => {
+        section.classList.remove('is-reel');
+        reel.classList.remove('is-pinned');
+        reel.removeEventListener('focusin', onFocus);
+        if (bar) bar.style.width = '';
       };
-
-      const up = e => {
-        if (!active) return;
-        active = false;
-        card._p.dragging = false;
-        card.classList.remove('is-grabbing');
-        card.releasePointerCapture?.(e.pointerId);
-        card._p.scale = 1;
-
-        if (moved < 6) { this.apply(card); preview.open(card); return; }
-        this.settle(card);
-      };
-
-      card.addEventListener('pointerdown', down);
-      card.addEventListener('pointermove', move);
-      card.addEventListener('pointerup', up);
-      card.addEventListener('pointercancel', up);
-
-      // keyboard alternative to dragging
-      card.addEventListener('keydown', e => {
-        const step = e.shiftKey ? 32 : 12;
-        const map = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
-        if (!map[e.key]) return;
-        e.preventDefault();
-        const cw = this.canvas.clientWidth, ch = this.canvas.clientHeight;
-        card._p.x = clamp(card._p.x + map[e.key][0], 0, cw - card.offsetWidth);
-        card._p.y = clamp(card._p.y + map[e.key][1], 0, ch - card.offsetHeight);
-        this.apply(card);
-      });
     });
-  },
-
-  // momentum + spring back inside bounds
-  settle(card) {
-    const cw = this.canvas.clientWidth, ch = this.canvas.clientHeight;
-    const w = card.offsetWidth, h = card.offsetHeight;
-    let { x, y, vx, vy } = card._p;
-    x = clamp(x + vx * 6, 0, cw - w);
-    y = clamp(y + vy * 6, 0, ch - h);
-
-    if (hasGSAP && !REDUCED) {
-      gsap.to(card._p, {
-        x, y, duration: .9, ease: 'elastic.out(1,.62)',
-        onUpdate: () => this.apply(card),
-      });
-    } else { card._p.x = x; card._p.y = y; this.apply(card); }
   },
 };
 
@@ -926,12 +823,8 @@ const preview = {
       if (e.key === 'Tab') this.trap(e);
     });
 
-    // on mobile the cards are a carousel, so click is the only interaction
     workRef.cards.forEach(card => {
-      card.addEventListener('click', e => {
-        if (!isMobile()) return;       // desktop handled by pointerup
-        e.preventDefault(); this.open(card);
-      });
+      card.addEventListener('click', e => { e.preventDefault(); this.open(card); });
     });
   },
 
@@ -1174,6 +1067,11 @@ function boot() {
   stack.init();
   contact.init();
   footer.init();
+
+  // The projects pin sits near the top of the page but is created after the
+  // hero and story triggers; put them back in page order so every start/end
+  // below it accounts for its pin spacing.
+  if (hasGSAP && window.ScrollTrigger) { ScrollTrigger.sort(); ScrollTrigger.refresh(); }
 
   preloader.init().then(() => hero.entrance?.());
 
